@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import { DataTable } from "@/components/ui/DataTable";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { situacaoOptions } from "@/lib/constants";
+import { useAuthUser } from "@/lib/use-auth-user";
 import { Funcionario } from "@/types/entities";
 import {
   createFuncionario,
@@ -31,6 +32,7 @@ const initialForm: FormState = {
 };
 
 export function FuncionariosSection() {
+  const user = useAuthUser();
   const [funcionarios, setFuncionarios] = useState<Funcionario[]>([]);
   const [form, setForm] = useState<FormState>(initialForm);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -39,6 +41,7 @@ export function FuncionariosSection() {
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [showModal, setShowModal] = useState(false);
+  const canManageFuncionarios = user?.role === "Admin" || user?.role === "Oficina";
 
   useEffect(() => {
     refresh();
@@ -63,11 +66,21 @@ export function FuncionariosSection() {
   }
 
   function openModalForCreate() {
+    if (!canManageFuncionarios) {
+      setFeedback("Seu perfil permite consultar funcionarios da oficina.");
+      return;
+    }
+
     resetForm();
     setShowModal(true);
   }
 
   function populateForm(funcionario: Funcionario) {
+    if (!canManageFuncionarios) {
+      setFeedback("Seu perfil permite consultar funcionarios da oficina.");
+      return;
+    }
+
     setEditingId(funcionario.Id);
     setForm({
       Nome: funcionario.Nome ?? "",
@@ -82,6 +95,12 @@ export function FuncionariosSection() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    if (!canManageFuncionarios) {
+      setFeedback("Seu perfil permite consultar funcionarios da oficina.");
+      return;
+    }
+
     setSubmitting(true);
     setFeedback(null);
 
@@ -112,6 +131,11 @@ export function FuncionariosSection() {
   }
 
   async function handleDelete(funcionario: Funcionario) {
+    if (!canManageFuncionarios) {
+      setFeedback("Seu perfil permite consultar funcionarios da oficina.");
+      return;
+    }
+
     if (!window.confirm(`Remover ${funcionario.Nome}?`)) {
       return;
     }
@@ -146,13 +170,15 @@ export function FuncionariosSection() {
         description="Gerencie dados dos funcionarios, cargos e situacao."
         actionSlot={
           <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={openModalForCreate}
-              className="rounded-lg bg-emerald-500 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-600"
-            >
-              Novo colaborador
-            </button>
+            {canManageFuncionarios && (
+              <button
+                type="button"
+                onClick={openModalForCreate}
+                className="rounded-lg bg-emerald-500 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-600"
+              >
+                Novo colaborador
+              </button>
+            )}
             <input
               type="search"
               value={search}
@@ -193,24 +219,27 @@ export function FuncionariosSection() {
           {
             header: "Acoes",
             key: "Id",
-            render: (item) => (
-              <div className="flex gap-2 text-xs">
-                <button
-                  type="button"
-                  onClick={() => populateForm(item)}
-                  className="rounded-lg border border-emerald-200 px-3 py-1 font-medium text-emerald-600 hover:bg-emerald-50"
-                >
-                  Editar
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDelete(item)}
-                  className="rounded-lg border border-rose-200 px-3 py-1 font-medium text-rose-600 hover:bg-rose-50"
-                >
-                  Remover
-                </button>
-              </div>
-            ),
+            render: (item) =>
+              canManageFuncionarios ? (
+                <div className="flex gap-2 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => populateForm(item)}
+                    className="rounded-lg border border-emerald-200 px-3 py-1 font-medium text-emerald-600 hover:bg-emerald-50"
+                  >
+                    Editar
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(item)}
+                    className="rounded-lg border border-rose-200 px-3 py-1 font-medium text-rose-600 hover:bg-rose-50"
+                  >
+                    Remover
+                  </button>
+                </div>
+              ) : (
+                <span className="text-xs font-medium text-slate-400">Somente consulta</span>
+              ),
           },
         ]}
         emptyMessage={loading ? "Carregando funcionarios..." : "Nenhum funcionario cadastrado"}

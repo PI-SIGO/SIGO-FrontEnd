@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { DataTable } from "@/components/ui/DataTable";
 import { situacaoOptions, sexoOptions, tipoClienteOptions } from "@/lib/constants";
+import { useAuthUser } from "@/lib/use-auth-user";
 import { ApiError } from "@/services/api-client";
 import { extractApiMessage } from "@/services/errors";
 import { createCliente, deleteCliente, getCliente, listClientes, updateCliente } from "@/services/clientes";
@@ -78,6 +79,7 @@ function getErrorMessage(error: unknown, fallback: string) {
 }
 
 export function ClientesSection() {
+  const user = useAuthUser();
   const [clientes, setClientes] = useState<Cliente[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
@@ -86,6 +88,9 @@ export function ClientesSection() {
   const [modalSubmitting, setModalSubmitting] = useState(false);
   const [modalEditingId, setModalEditingId] = useState<number | null>(null);
   const [modalForm, setModalForm] = useState<ClienteForm>(initialModalForm);
+  const canCreateCliente =
+    user?.role === "Admin" || user?.role === "Oficina" || user?.role === "Funcionario";
+  const canEditCliente = user?.role === "Admin";
 
   useEffect(() => {
     refresh();
@@ -104,12 +109,22 @@ export function ClientesSection() {
   }
 
   function openCreateModal() {
+    if (!canCreateCliente) {
+      setFeedback("Seu perfil permite consultar clientes vinculados.");
+      return;
+    }
+
     setModalEditingId(null);
     setModalForm(initialModalForm);
     setShowModal(true);
   }
 
   async function openEditModal(clienteId: number) {
+    if (!canEditCliente) {
+      setFeedback("Seu perfil permite consultar clientes vinculados.");
+      return;
+    }
+
     try {
       const data = await getCliente(clienteId);
 
@@ -127,6 +142,11 @@ export function ClientesSection() {
   }
 
   async function handleDelete(cliente: Cliente) {
+    if (!canEditCliente) {
+      setFeedback("Seu perfil permite consultar clientes vinculados.");
+      return;
+    }
+
     if (!window.confirm(`Deseja remover o cliente ${cliente.Nome}?`)) {
       return;
     }
@@ -208,6 +228,7 @@ export function ClientesSection() {
             <button
               type="button"
               onClick={openCreateModal}
+              disabled={!canCreateCliente}
               className="rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700"
             >
               Novo cliente
@@ -248,24 +269,27 @@ export function ClientesSection() {
           {
             header: "Acoes",
             key: "Id",
-            render: (item: Cliente) => (
-              <div className="flex gap-2 text-xs">
-                <button
-                  type="button"
-                  onClick={() => openEditModal(item.Id)}
-                  className="rounded-lg border border-blue-200 px-3 py-1 font-medium text-blue-600 hover:bg-blue-50"
-                >
-                  Editar
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDelete(item)}
-                  className="rounded-lg border border-rose-200 px-3 py-1 font-medium text-rose-600 hover:bg-rose-50"
-                >
-                  Remover
-                </button>
-              </div>
-            ),
+            render: (item: Cliente) =>
+              canEditCliente ? (
+                <div className="flex gap-2 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => openEditModal(item.Id)}
+                    className="rounded-lg border border-blue-200 px-3 py-1 font-medium text-blue-600 hover:bg-blue-50"
+                  >
+                    Editar
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(item)}
+                    className="rounded-lg border border-rose-200 px-3 py-1 font-medium text-rose-600 hover:bg-rose-50"
+                  >
+                    Remover
+                  </button>
+                </div>
+              ) : (
+                <span className="text-xs font-medium text-slate-400">Somente consulta</span>
+              ),
           },
         ]}
         emptyMessage={loading ? "Carregando clientes..." : "Nenhum cliente encontrado"}

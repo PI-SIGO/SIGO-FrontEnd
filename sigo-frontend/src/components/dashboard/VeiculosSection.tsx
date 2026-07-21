@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import { DataTable } from "@/components/ui/DataTable";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { statusVeiculoOptions } from "@/lib/constants";
+import { useAuthUser } from "@/lib/use-auth-user";
 import { ApiError } from "@/services/api-client";
 import { extractApiMessage } from "@/services/errors";
 import { Cliente, Veiculo } from "@/types/entities";
@@ -72,6 +73,7 @@ function getErrorMessage(error: unknown, fallback: string) {
 }
 
 export function VeiculosSection() {
+  const user = useAuthUser();
   const [veiculos, setVeiculos] = useState<Veiculo[]>([]);
   const [clientes, setClientes] = useState<Cliente[]>([]);
   const [form, setForm] = useState<FormState>(initialForm);
@@ -81,6 +83,9 @@ export function VeiculosSection() {
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [showModal, setShowModal] = useState(false);
+  const canManageVeiculo =
+    user?.role === "Admin" || user?.role === "Oficina" || user?.role === "Funcionario";
+  const canDeleteVeiculo = user?.role === "Admin";
 
   useEffect(() => {
     refresh();
@@ -112,6 +117,11 @@ export function VeiculosSection() {
   }
 
   function openModalForCreate() {
+    if (!canManageVeiculo) {
+      setFeedback("Seu perfil permite consultar veiculos vinculados.");
+      return;
+    }
+
     if (clientes.length === 0) {
       setFeedback("Cadastre pelo menos um cliente antes de cadastrar um veiculo.");
       return;
@@ -122,6 +132,11 @@ export function VeiculosSection() {
   }
 
   function populateForm(veiculo: Veiculo) {
+    if (!canManageVeiculo) {
+      setFeedback("Seu perfil permite consultar veiculos vinculados.");
+      return;
+    }
+
     setEditingId(veiculo.Id);
     setForm({
       NomeVeiculo: veiculo.NomeVeiculo ?? "",
@@ -142,6 +157,11 @@ export function VeiculosSection() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    if (!canManageVeiculo) {
+      setFeedback("Seu perfil permite consultar veiculos vinculados.");
+      return;
+    }
 
     if (!form.ClienteId) {
       setFeedback("Selecione um cliente para vincular o veiculo.");
@@ -190,6 +210,11 @@ export function VeiculosSection() {
   }
 
   async function handleDelete(veiculo: Veiculo) {
+    if (!canDeleteVeiculo) {
+      setFeedback("Seu perfil nao permite remover veiculos.");
+      return;
+    }
+
     if (!window.confirm(`Remover o veiculo ${veiculo.NomeVeiculo}?`)) {
       return;
     }
@@ -242,6 +267,7 @@ export function VeiculosSection() {
             <button
               type="button"
               onClick={openModalForCreate}
+              disabled={!canManageVeiculo}
               className="rounded-lg bg-emerald-500 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-600"
             >
               Novo veiculo
@@ -301,17 +327,24 @@ export function VeiculosSection() {
                 <button
                   type="button"
                   onClick={() => populateForm(item)}
+                  disabled={!canManageVeiculo}
                   className="rounded-lg border border-emerald-200 px-3 py-1 font-medium text-emerald-600 hover:bg-emerald-50"
                 >
                   Editar
                 </button>
-                <button
-                  type="button"
-                  onClick={() => handleDelete(item)}
-                  className="rounded-lg border border-rose-200 px-3 py-1 font-medium text-rose-600 hover:bg-rose-50"
-                >
-                  Remover
-                </button>
+                {canDeleteVeiculo ? (
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(item)}
+                    className="rounded-lg border border-rose-200 px-3 py-1 font-medium text-rose-600 hover:bg-rose-50"
+                  >
+                    Remover
+                  </button>
+                ) : (
+                  <span className="rounded-lg border border-slate-200 px-3 py-1 font-medium text-slate-400">
+                    Sem exclusao
+                  </span>
+                )}
               </div>
             ),
           },

@@ -4,6 +4,7 @@ import { CoresSection } from "@/components/dashboard/CoresSection";
 import { FuncionariosSection } from "@/components/dashboard/FuncionariosSection";
 import { MarcasSection } from "@/components/dashboard/MarcasSection";
 import { OverviewSection } from "@/components/dashboard/OverviewSection";
+import { PerfilSection } from "@/components/dashboard/PerfilSection";
 import { ServicosSection } from "@/components/dashboard/ServicosSection";
 import { VeiculosSection } from "@/components/dashboard/VeiculosSection";
 
@@ -27,6 +28,16 @@ export const appSections: AppSectionDefinition[] = [
     subtitle:
       "Acompanhe o desempenho da oficina, clientes ativos e andamento das ordens de serviço.",
     component: <OverviewSection />,
+  },
+  {
+    id: "perfil",
+    href: "/perfil",
+    label: "Perfil",
+    icon: "PF",
+    title: "Perfil e conta",
+    subtitle:
+      "Atualize seus dados de acesso e gerencie a propria conta autenticada.",
+    component: <PerfilSection />,
   },
   {
     id: "clientes",

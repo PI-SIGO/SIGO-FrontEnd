@@ -41,6 +41,20 @@ function normalizeVeiculo(veiculo: RawVeiculo): Veiculo {
   };
 }
 
+function toVeiculoRequest(veiculo: Partial<Veiculo>) {
+  return {
+    NomeVeiculo: veiculo.NomeVeiculo,
+    TipoVeiculo: veiculo.TipoVeiculo,
+    PlacaVeiculo: veiculo.PlacaVeiculo,
+    ChassiVeiculo: veiculo.ChassiVeiculo,
+    AnoFab: veiculo.AnoFab,
+    Quilometragem: veiculo.Quilometragem,
+    Combustivel: veiculo.Combustivel,
+    Seguro: veiculo.Seguro,
+    Cor: veiculo.Cor,
+  };
+}
+
 export async function listVeiculos(): Promise<Veiculo[]> {
   const payload = await apiFetch(BASE_URL);
   return unwrapArray<RawVeiculo>(payload).map(normalizeVeiculo);
@@ -49,9 +63,14 @@ export async function listVeiculos(): Promise<Veiculo[]> {
 export async function createVeiculo(
   veiculo: Partial<Veiculo>
 ): Promise<ApiResponse<Veiculo>> {
-  return apiFetch(BASE_URL, {
+  const clienteId = veiculo.ClienteId;
+  const targetUrl = clienteId
+    ? buildBackendUrl(`clientes/${clienteId}/veiculos`)
+    : BASE_URL;
+
+  return apiFetch(targetUrl, {
     method: "POST",
-    body: JSON.stringify(veiculo),
+    body: JSON.stringify(toVeiculoRequest(veiculo)),
   });
 }
 
@@ -61,7 +80,7 @@ export async function updateVeiculo(
 ): Promise<ApiResponse<Veiculo>> {
   return apiFetch(`${BASE_URL}/${id}`, {
     method: "PUT",
-    body: JSON.stringify(veiculo),
+    body: JSON.stringify(toVeiculoRequest(veiculo)),
   });
 }
 
