@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { ReactNode } from "react";
-import { getPanelMeta, panelNavigation } from "@/lib/panel-navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { ReactNode, useEffect, useMemo } from "react";
+import { getPanelMeta, getPanelNavigation } from "@/lib/panel-navigation";
+import { useAuthUser } from "@/lib/use-auth-user";
 
 interface AppShellProps {
   children: ReactNode;
@@ -11,7 +12,18 @@ interface AppShellProps {
 
 export function AppShell({ children }: AppShellProps) {
   const pathname = usePathname();
-  const currentPage = getPanelMeta(pathname);
+  const router = useRouter();
+  const user = useAuthUser();
+  const navigation = useMemo(() => getPanelNavigation(user?.role), [user?.role]);
+  const currentPage = getPanelMeta(pathname, user?.role);
+
+  useEffect(() => {
+    if (!user || navigation.some((item) => item.href === pathname)) {
+      return;
+    }
+
+    router.replace("/visao-geral");
+  }, [navigation, pathname, router, user]);
 
   return (
     <div className="min-h-screen">
@@ -30,7 +42,7 @@ export function AppShell({ children }: AppShellProps) {
               </p>
             </div>
             <nav className="flex flex-col gap-2">
-              {panelNavigation.map((item) => {
+              {navigation.map((item) => {
                 const isActive = item.href === pathname;
 
                 return (
@@ -66,7 +78,7 @@ export function AppShell({ children }: AppShellProps) {
         </aside>
         <main className="flex-1">
           <nav className="mb-4 flex gap-2 overflow-x-auto lg:hidden">
-            {panelNavigation.map((item) => {
+            {navigation.map((item) => {
               const isActive = item.href === pathname;
 
               return (

@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { SectionHeader } from "@/components/ui/SectionHeader";
+import { sexoOptions, tipoClienteOptions } from "@/lib/constants";
 import {
   formatAddress,
   formatDate,
@@ -9,8 +11,8 @@ import {
   resolveSituacaoLabel,
   resolveTipoClienteLabel,
 } from "@/lib/portal-formatters";
-import { getUserFromToken } from "@/services/auth";
-import { getCliente, updateCliente } from "@/services/clientes";
+import { clearToken, getUserFromToken } from "@/services/auth";
+import { deleteCliente, getCliente, updateCliente } from "@/services/clientes";
 import { getErrorMessage } from "@/services/errors";
 import type { Cliente, Telefone } from "@/types/entities";
 
@@ -68,6 +70,7 @@ function toContaForm(cliente: Cliente): ContaFormState {
 }
 
 export function ClienteContaSection() {
+  const router = useRouter();
   const [cliente, setCliente] = useState<Cliente | null>(null);
   const [form, setForm] = useState<ContaFormState | null>(null);
   const [loading, setLoading] = useState(true);
@@ -209,6 +212,32 @@ export function ClienteContaSection() {
     }
   }
 
+  async function handleDeleteAccount() {
+    const user = getUserFromToken();
+
+    if (!user) {
+      return;
+    }
+
+    if (!window.confirm("Deseja realmente deletar sua conta?")) {
+      return;
+    }
+
+    try {
+      setSaving(true);
+      setError(null);
+      setFeedback(null);
+
+      await deleteCliente(user.id);
+      clearToken();
+      router.replace("/login");
+    } catch (currentError) {
+      setError(getErrorMessage(currentError, "Nao foi possivel deletar sua conta."));
+    } finally {
+      setSaving(false);
+    }
+  }
+
   if (loading) {
     return (
       <div className="app-card text-sm text-slate-600">
@@ -232,16 +261,26 @@ export function ClienteContaSection() {
           title="Minha conta"
           description="Seus dados sao exibidos abaixo. Como existe endpoint seguro para o proprio cliente, voce pode atualizar as informacoes de contato e endereco."
           actionSlot={
-            <button
-              type="button"
-              onClick={() => {
-                setEditing((currentEditing) => !currentEditing);
-                setForm(toContaForm(cliente));
-              }}
-              className="rounded-2xl border border-blue-200 px-4 py-3 text-sm font-semibold text-blue-700 transition hover:bg-blue-50"
-            >
-              {editing ? "Cancelar edicao" : "Editar dados"}
-            </button>
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setEditing((currentEditing) => !currentEditing);
+                  setForm(toContaForm(cliente));
+                }}
+                className="rounded-2xl border border-blue-200 px-4 py-3 text-sm font-semibold text-blue-700 transition hover:bg-blue-50"
+              >
+                {editing ? "Cancelar edicao" : "Editar dados"}
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteAccount}
+                disabled={saving}
+                className="rounded-2xl border border-rose-200 px-4 py-3 text-sm font-semibold text-rose-600 transition hover:bg-rose-50 disabled:opacity-60"
+              >
+                Deletar conta
+              </button>
+            </div>
           }
         />
 
@@ -330,6 +369,53 @@ export function ClienteContaSection() {
               onChange={(event) => setForm({ ...form, Email: event.target.value })}
               className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm disabled:bg-slate-50"
             />
+          </label>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-3">
+          <label className="space-y-2 text-sm font-medium text-slate-700">
+            <span>Data de nascimento</span>
+            <input
+              type="date"
+              value={form.DataNasc?.slice(0, 10) ?? ""}
+              disabled={!editing}
+              onChange={(event) => setForm({ ...form, DataNasc: event.target.value })}
+              className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm disabled:bg-slate-50"
+            />
+          </label>
+
+          <label className="space-y-2 text-sm font-medium text-slate-700">
+            <span>Sexo</span>
+            <select
+              value={form.Sexo}
+              disabled={!editing}
+              onChange={(event) => setForm({ ...form, Sexo: Number(event.target.value) })}
+              className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm disabled:bg-slate-50"
+            >
+              {sexoOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="space-y-2 text-sm font-medium text-slate-700">
+            <span>Tipo de cliente</span>
+            <select
+              value={form.TipoCliente}
+              disabled={!editing}
+              onChange={(event) =>
+                setForm({ ...form, TipoCliente: Number(event.target.value) })
+              }
+              className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm disabled:bg-slate-50"
+            >
+              {tipoClienteOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
           </label>
         </div>
 

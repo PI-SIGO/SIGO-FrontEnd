@@ -52,6 +52,23 @@ export interface Funcionario {
   Role?: UserRole | string;
 }
 
+export interface Oficina {
+  Id: number;
+  Nome: string;
+  CNPJ: string;
+  Email: string;
+  Numero: number;
+  Rua: string;
+  Cidade: string;
+  Cep: number | string;
+  Bairro: string;
+  Estado: string;
+  Pais: string;
+  Complemento?: string;
+  Situacao: number;
+  Senha?: string;
+}
+
 export interface FuncionarioServico {
   IdFuncionario: number;
   IdServico: number;

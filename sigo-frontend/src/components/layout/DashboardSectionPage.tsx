@@ -6,6 +6,7 @@ interface DashboardSectionPageProps {
 
 const sectionRouteMap: Record<string, string> = {
   "visao-geral": "/visao-geral",
+  perfil: "/perfil",
   clientes: "/clientes",
   equipe: "/funcionarios",
   funcionarios: "/funcionarios",

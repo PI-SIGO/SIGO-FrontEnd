@@ -1,4 +1,5 @@
 import { appSections } from "@/lib/app-sections";
+import type { UserRole } from "@/types/entities";
 
 export interface PanelNavItem {
   href: string;
@@ -10,6 +11,7 @@ export interface PanelNavItem {
 
 const visibleSectionIds = new Set([
   "inicio",
+  "perfil",
   "clientes",
   "funcionarios",
   "servicos",
@@ -17,19 +19,44 @@ const visibleSectionIds = new Set([
   "marcas",
 ]);
 
-const visiblePanelSections = appSections.filter((section) =>
-  visibleSectionIds.has(section.id)
-);
+const sectionIdsByRole: Record<UserRole, string[]> = {
+  Admin: ["inicio", "perfil", "clientes", "funcionarios", "servicos", "veiculos", "marcas"],
+  Oficina: ["inicio", "perfil", "clientes", "funcionarios", "servicos", "veiculos", "marcas"],
+  Funcionario: ["inicio", "perfil", "clientes", "funcionarios", "servicos", "veiculos"],
+  Cliente: [],
+};
 
-export const panelNavigation: PanelNavItem[] = visiblePanelSections
-  .map((section) => ({
-    href: section.href,
-    label: section.label,
-    icon: section.icon,
-    title: section.title,
-    subtitle: section.subtitle,
-  }));
+function buildPanelNavigation(sectionIds: string[]) {
+  const allowedIds = new Set(sectionIds);
 
-export function getPanelMeta(pathname: string) {
-  return panelNavigation.find((item) => pathname === item.href) ?? panelNavigation[0];
+  return appSections
+    .filter((section) => visibleSectionIds.has(section.id) && allowedIds.has(section.id))
+    .map((section) => ({
+      href: section.href,
+      label: section.label,
+      icon: section.icon,
+      title: section.title,
+      subtitle: section.subtitle,
+    }));
+}
+
+export const panelNavigation: PanelNavItem[] = buildPanelNavigation(sectionIdsByRole.Admin);
+
+export function getPanelNavigation(role?: UserRole | null) {
+  if (!role) {
+    return panelNavigation;
+  }
+
+  return buildPanelNavigation(sectionIdsByRole[role]);
+}
+
+export function getPanelMeta(pathname: string, role?: UserRole | null) {
+  const navigation = getPanelNavigation(role);
+
+  return (
+    navigation.find((item) => pathname === item.href) ??
+    panelNavigation.find((item) => pathname === item.href) ??
+    navigation[0] ??
+    panelNavigation[0]
+  );
 }
