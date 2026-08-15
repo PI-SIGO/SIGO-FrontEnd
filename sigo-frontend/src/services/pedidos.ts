@@ -22,6 +22,15 @@ type RawPedidoPeca = Partial<PedidoPeca> & {
 
 type RawPedido = Partial<Pedido> & {
   id?: number;
+  nomeCliente?: string;
+  nomeFuncionario?: string;
+  nomeOficina?: string;
+  nomeVeiculo?: string;
+  status?: number;
+  valorBruto?: number;
+  valorLiquido?: number;
+  subtotalPecas?: number;
+  subtotalServicos?: number;
   valorTotal?: number;
   descontoReais?: number;
   descontoPorcentagem?: number;
@@ -78,9 +87,18 @@ function normalizePedido(pedido: RawPedido): Pedido {
   return {
     Id: pedido.Id ?? pedido.id ?? 0,
     idCliente: pedido.idCliente ?? 0,
+    NomeCliente: pedido.NomeCliente ?? pedido.nomeCliente ?? "",
     idFuncionario: pedido.idFuncionario ?? 0,
+    NomeFuncionario: pedido.NomeFuncionario ?? pedido.nomeFuncionario ?? "",
     idOficina: pedido.idOficina ?? 0,
+    NomeOficina: pedido.NomeOficina ?? pedido.nomeOficina ?? "",
     idVeiculo: pedido.idVeiculo ?? 0,
+    NomeVeiculo: pedido.NomeVeiculo ?? pedido.nomeVeiculo ?? "",
+    Status: pedido.Status ?? pedido.status ?? 0,
+    ValorBruto: pedido.ValorBruto ?? pedido.valorBruto ?? 0,
+    ValorLiquido: pedido.ValorLiquido ?? pedido.valorLiquido ?? 0,
+    SubtotalPecas: pedido.SubtotalPecas ?? pedido.subtotalPecas ?? 0,
+    SubtotalServicos: pedido.SubtotalServicos ?? pedido.subtotalServicos ?? 0,
     ValorTotal: pedido.ValorTotal ?? pedido.valorTotal ?? 0,
     DescontoReais: pedido.DescontoReais ?? pedido.descontoReais ?? 0,
     DescontoPorcentagem: pedido.DescontoPorcentagem ?? pedido.descontoPorcentagem ?? 0,
@@ -143,6 +161,28 @@ export async function getPedido(id: number) {
   const payload = await apiFetch(`${BASE_URL}/${id}`);
   const pedido = unwrapData<RawPedido>(payload);
   return pedido ? normalizePedido(pedido) : null;
+}
+
+export async function createPedido(pedido: Partial<Pedido>) {
+  return apiFetch(BASE_URL, { method: "POST", body: JSON.stringify(pedido) });
+}
+
+export async function updatePedido(id: number, pedido: Partial<Pedido>) {
+  return apiFetch(`${BASE_URL}/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(pedido),
+  });
+}
+
+export async function updatePedidoStatus(id: number, status: number) {
+  return apiFetch(`${BASE_URL}/${id}/status`, {
+    method: "PATCH",
+    body: JSON.stringify({ Status: status }),
+  });
+}
+
+export async function deletePedido(id: number) {
+  return apiFetch(`${BASE_URL}/${id}`, { method: "DELETE", parseJson: false });
 }
 
 export async function listMyPedidoServices() {

@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { DataTable } from "@/components/ui/DataTable";
 import { SectionHeader } from "@/components/ui/SectionHeader";
+import { useAuthUser } from "@/lib/use-auth-user";
 import { Marca } from "@/types/entities";
 import {
   createMarca,
@@ -24,6 +25,7 @@ const initialForm: FormState = {
 };
 
 export function MarcasSection() {
+  const user = useAuthUser();
   const [marcas, setMarcas] = useState<Marca[]>([]);
   const [form, setForm] = useState<FormState>(initialForm);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -32,6 +34,7 @@ export function MarcasSection() {
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [showModal, setShowModal] = useState(false);
+  const canManageMarcas = user?.role === "Admin" || user?.role === "Oficina";
 
   useEffect(() => {
     refresh();
@@ -56,11 +59,21 @@ export function MarcasSection() {
   }
 
   function openModalForCreate() {
+    if (!canManageMarcas) {
+      setFeedback("Seu perfil permite consultar marcas.");
+      return;
+    }
+
     resetForm();
     setShowModal(true);
   }
 
   function populateForm(marca: Marca) {
+    if (!canManageMarcas) {
+      setFeedback("Seu perfil permite consultar marcas.");
+      return;
+    }
+
     setEditingId(marca.Id);
     setForm({
       Nome: marca.Nome ?? "",
@@ -72,6 +85,12 @@ export function MarcasSection() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    if (!canManageMarcas) {
+      setFeedback("Seu perfil permite consultar marcas.");
+      return;
+    }
+
     setSubmitting(true);
     setFeedback(null);
 
@@ -93,6 +112,11 @@ export function MarcasSection() {
   }
 
   async function handleDelete(marca: Marca) {
+    if (!canManageMarcas) {
+      setFeedback("Seu perfil permite consultar marcas.");
+      return;
+    }
+
     if (!window.confirm(`Remover a marca ${marca.Nome}?`)) {
       return;
     }
@@ -127,13 +151,15 @@ export function MarcasSection() {
         description="Gerencie o catalogo de marcas relacionadas aos veiculos e produtos."
         actionSlot={
           <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={openModalForCreate}
-              className="rounded-lg bg-emerald-500 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-600"
-            >
-              Nova marca
-            </button>
+            {canManageMarcas && (
+              <button
+                type="button"
+                onClick={openModalForCreate}
+                className="rounded-lg bg-emerald-500 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-600"
+              >
+                Nova marca
+              </button>
+            )}
             <input
               type="search"
               value={search}
@@ -160,24 +186,27 @@ export function MarcasSection() {
           {
             header: "Acoes",
             key: "Id",
-            render: (marca: Marca) => (
-              <div className="flex gap-2 text-xs">
-                <button
-                  type="button"
-                  onClick={() => populateForm(marca)}
-                  className="rounded-lg border border-emerald-200 px-3 py-1 font-medium text-emerald-600 hover:bg-emerald-50"
-                >
-                  Editar
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDelete(marca)}
-                  className="rounded-lg border border-rose-200 px-3 py-1 font-medium text-rose-600 hover:bg-rose-50"
-                >
-                  Remover
-                </button>
-              </div>
-            ),
+            render: (marca: Marca) =>
+              canManageMarcas ? (
+                <div className="flex gap-2 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => populateForm(marca)}
+                    className="rounded-lg border border-emerald-200 px-3 py-1 font-medium text-emerald-600 hover:bg-emerald-50"
+                  >
+                    Editar
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(marca)}
+                    className="rounded-lg border border-rose-200 px-3 py-1 font-medium text-rose-600 hover:bg-rose-50"
+                  >
+                    Remover
+                  </button>
+                </div>
+              ) : (
+                <span className="text-xs font-medium text-slate-400">Somente consulta</span>
+              ),
           },
         ]}
         emptyMessage={loading ? "Carregando marcas..." : "Nenhuma marca cadastrada"}

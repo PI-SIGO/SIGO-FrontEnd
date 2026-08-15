@@ -52,6 +52,23 @@ export interface Funcionario {
   Role?: UserRole | string;
 }
 
+export interface Oficina {
+  Id: number;
+  Nome: string;
+  CNPJ: string;
+  Email: string;
+  Numero: number;
+  Rua: string;
+  Cidade: string;
+  Cep: number | string;
+  Bairro: string;
+  Estado: string;
+  Pais: string;
+  Complemento?: string;
+  Situacao: number;
+  Senha?: string;
+}
+
 export interface FuncionarioServico {
   IdFuncionario: number;
   IdServico: number;
@@ -103,6 +120,22 @@ export interface Veiculo {
   Imagens?: VeiculoImagem[] | null;
 }
 
+export interface Peca {
+  Id: number;
+  Nome: string;
+  Descricao: string;
+  Valor: number;
+  Quantidade: number;
+  QuantidadeEstoque: number;
+  EAN: string;
+  Garantia: string;
+  Unidade: number;
+  IdMarca: number;
+  DataAquisicao: string;
+  Fornecedor: string;
+  IdOficina?: number | null;
+}
+
 export interface PedidoServico {
   IdPedido: number;
   IdServico: number;
@@ -121,9 +154,18 @@ export interface PedidoPeca {
 export interface Pedido {
   Id: number;
   idCliente: number;
+  NomeCliente?: string;
   idFuncionario: number;
+  NomeFuncionario?: string;
   idOficina: number;
+  NomeOficina?: string;
   idVeiculo: number;
+  NomeVeiculo?: string;
+  Status: number;
+  ValorBruto?: number;
+  ValorLiquido?: number;
+  SubtotalPecas?: number;
+  SubtotalServicos?: number;
   ValorTotal: number;
   DescontoReais: number;
   DescontoPorcentagem: number;

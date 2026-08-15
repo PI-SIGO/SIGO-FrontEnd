@@ -106,7 +106,10 @@ function toNumber(value: unknown) {
   return null;
 }
 
-async function requestLoginToken(endpoint: string, email: string, senha: string) {
+async function requestLoginToken(
+  endpoint: string,
+  credentials: Record<string, string>
+) {
   let response: Response;
 
   try {
@@ -115,10 +118,7 @@ async function requestLoginToken(endpoint: string, email: string, senha: string)
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({
-        Email: email.trim(),
-        Password: senha,
-      }),
+      body: JSON.stringify(credentials),
       cache: "no-store",
     });
   } catch (error) {
@@ -136,7 +136,18 @@ async function requestLoginToken(endpoint: string, email: string, senha: string)
     );
   }
 
-  const token = unwrapData<string>(payload);
+  const tokenPayload = unwrapData<unknown>(payload);
+  const token =
+    typeof tokenPayload === "string"
+      ? tokenPayload
+      : tokenPayload && typeof tokenPayload === "object"
+        ? String(
+            (tokenPayload as Record<string, unknown>).accessToken ??
+              (tokenPayload as Record<string, unknown>).AccessToken ??
+              (tokenPayload as Record<string, unknown>).token ??
+              ""
+          )
+        : "";
 
   if (!token) {
     throw new ApiError("Token de acesso nao retornado pela API.", response.status, payload);
@@ -145,16 +156,34 @@ async function requestLoginToken(endpoint: string, email: string, senha: string)
   return token;
 }
 
-export async function loginCliente(email: string, senha: string) {
-  return requestLoginToken(buildBackendUrl("clientes/login"), email, senha);
+export async function loginCliente(documento: string, senha: string) {
+  return requestLoginToken(buildBackendUrl("clientes/login"), {
+    Cpf_Cnpj: documento.replace(/\D/g, ""),
+    Senha: senha,
+  });
 }
 
 export async function loginFuncionario(email: string, senha: string) {
-  return requestLoginToken(buildBackendUrl("funcionarios/login"), email, senha);
+  return requestLoginToken(buildBackendUrl("funcionarios/login"), {
+    Email: email.trim(),
+    Password: senha,
+  });
 }
 
 export async function loginOficina(email: string, senha: string) {
-  return requestLoginToken(buildBackendUrl("oficinas/login"), email, senha);
+  return requestLoginToken(buildBackendUrl("oficinas/login"), {
+    Email: email.trim(),
+    Password: senha,
+  });
+}
+
+export async function changeClientePassword(senhaAtual: string, novaSenha: string) {
+  const { apiFetch } = await import("./api-client");
+
+  return apiFetch(buildBackendUrl("clientes/me/senha"), {
+    method: "PUT",
+    body: JSON.stringify({ SenhaAtual: senhaAtual, NovaSenha: novaSenha }),
+  });
 }
 
 export function setToken(token: string) {

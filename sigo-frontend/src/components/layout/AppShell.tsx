@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { ReactNode } from "react";
-import { getPanelMeta, panelNavigation } from "@/lib/panel-navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { ReactNode, useEffect, useMemo } from "react";
+import { getPanelMeta, getPanelNavigation } from "@/lib/panel-navigation";
+import { useAuthUser } from "@/lib/use-auth-user";
 
 interface AppShellProps {
   children: ReactNode;
@@ -11,7 +12,29 @@ interface AppShellProps {
 
 export function AppShell({ children }: AppShellProps) {
   const pathname = usePathname();
-  const currentPage = getPanelMeta(pathname);
+  const router = useRouter();
+  const user = useAuthUser();
+  const navigation = useMemo(() => getPanelNavigation(user?.role), [user?.role]);
+  const currentPage = getPanelMeta(pathname, user?.role);
+
+  useEffect(() => {
+    if (!user || navigation.some((item) => item.href === pathname)) {
+      return;
+    }
+
+    router.replace(navigation[0]?.href ?? "/login");
+  }, [navigation, pathname, router, user]);
+
+  if (user && !navigation.some((item) => item.href === pathname)) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#f4f8ff] px-4">
+        <div className="rounded-3xl border border-blue-100 bg-white p-8 text-center shadow-xl">
+          <p className="text-xs font-semibold uppercase tracking-[0.3em] text-blue-600">SIGO</p>
+          <p className="mt-3 text-sm text-slate-500">Abrindo uma area permitida para o seu perfil.</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen">
@@ -23,14 +46,14 @@ export function AppShell({ children }: AppShellProps) {
                 SIGO
               </p>
               <h1 className="mt-3 text-2xl font-semibold text-slate-900">
-                Navegação do Sistema
+                {user?.role === "Funcionario" ? "Area do funcionario" : "Navegacao do sistema"}
               </h1>
               <p className="mt-2 text-sm text-slate-500">
                 Acesse cada módulo em uma página própria.
               </p>
             </div>
             <nav className="flex flex-col gap-2">
-              {panelNavigation.map((item) => {
+              {navigation.map((item) => {
                 const isActive = item.href === pathname;
 
                 return (
@@ -66,7 +89,7 @@ export function AppShell({ children }: AppShellProps) {
         </aside>
         <main className="flex-1">
           <nav className="mb-4 flex gap-2 overflow-x-auto lg:hidden">
-            {panelNavigation.map((item) => {
+            {navigation.map((item) => {
               const isActive = item.href === pathname;
 
               return (

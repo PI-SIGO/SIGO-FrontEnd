@@ -4,6 +4,9 @@ import { CoresSection } from "@/components/dashboard/CoresSection";
 import { FuncionariosSection } from "@/components/dashboard/FuncionariosSection";
 import { MarcasSection } from "@/components/dashboard/MarcasSection";
 import { OverviewSection } from "@/components/dashboard/OverviewSection";
+import { PerfilSection } from "@/components/dashboard/PerfilSection";
+import { EstoqueSection } from "@/components/dashboard/EstoqueSection";
+import { PedidoSection } from "@/components/dashboard/PedidoSection";
 import { ServicosSection } from "@/components/dashboard/ServicosSection";
 import { VeiculosSection } from "@/components/dashboard/VeiculosSection";
 
@@ -27,6 +30,16 @@ export const appSections: AppSectionDefinition[] = [
     subtitle:
       "Acompanhe o desempenho da oficina, clientes ativos e andamento das ordens de serviço.",
     component: <OverviewSection />,
+  },
+  {
+    id: "perfil",
+    href: "/perfil",
+    label: "Perfil",
+    icon: "PF",
+    title: "Perfil e conta",
+    subtitle:
+      "Atualize seus dados de acesso e gerencie a propria conta autenticada.",
+    component: <PerfilSection />,
   },
   {
     id: "clientes",
@@ -57,6 +70,24 @@ export const appSections: AppSectionDefinition[] = [
     subtitle:
       "Defina preços, descrições e garantias para seus serviços de manutenção.",
     component: <ServicosSection />,
+  },
+  {
+    id: "estoque",
+    href: "/estoque",
+    label: "Estoque",
+    icon: "ES",
+    title: "Estoque da oficina",
+    subtitle: "Controle pecas, fornecedores, valores e quantidades disponiveis.",
+    component: <EstoqueSection />,
+  },
+  {
+    id: "pedidos",
+    href: "/pedidos",
+    label: "Ordens de pedido",
+    icon: "OP",
+    title: "Ordens de pedido",
+    subtitle: "Acompanhe o atendimento, os itens e o status de cada ordem.",
+    component: <PedidoSection />,
   },
   {
     id: "veiculos",
