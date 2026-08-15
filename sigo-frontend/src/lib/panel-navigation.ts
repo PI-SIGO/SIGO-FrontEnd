@@ -15,14 +15,16 @@ const visibleSectionIds = new Set([
   "clientes",
   "funcionarios",
   "servicos",
+  "estoque",
+  "pedidos",
   "veiculos",
   "marcas",
 ]);
 
 const sectionIdsByRole: Record<UserRole, string[]> = {
-  Admin: ["inicio", "perfil", "clientes", "funcionarios", "servicos", "veiculos", "marcas"],
-  Oficina: ["inicio", "perfil", "clientes", "funcionarios", "servicos", "veiculos", "marcas"],
-  Funcionario: ["inicio", "perfil", "clientes", "funcionarios", "servicos", "veiculos"],
+  Admin: ["inicio", "clientes", "funcionarios", "veiculos", "servicos", "estoque", "pedidos", "marcas", "perfil"],
+  Oficina: ["inicio", "clientes", "funcionarios", "veiculos", "servicos", "estoque", "pedidos", "marcas", "perfil"],
+  Funcionario: ["clientes", "veiculos", "servicos", "estoque", "pedidos", "perfil"],
   Cliente: [],
 };
 

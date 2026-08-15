@@ -22,8 +22,19 @@ export function AppShell({ children }: AppShellProps) {
       return;
     }
 
-    router.replace("/visao-geral");
+    router.replace(navigation[0]?.href ?? "/login");
   }, [navigation, pathname, router, user]);
+
+  if (user && !navigation.some((item) => item.href === pathname)) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#f4f8ff] px-4">
+        <div className="rounded-3xl border border-blue-100 bg-white p-8 text-center shadow-xl">
+          <p className="text-xs font-semibold uppercase tracking-[0.3em] text-blue-600">SIGO</p>
+          <p className="mt-3 text-sm text-slate-500">Abrindo uma area permitida para o seu perfil.</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen">
@@ -35,7 +46,7 @@ export function AppShell({ children }: AppShellProps) {
                 SIGO
               </p>
               <h1 className="mt-3 text-2xl font-semibold text-slate-900">
-                Navegação do Sistema
+                {user?.role === "Funcionario" ? "Area do funcionario" : "Navegacao do sistema"}
               </h1>
               <p className="mt-2 text-sm text-slate-500">
                 Acesse cada módulo em uma página própria.

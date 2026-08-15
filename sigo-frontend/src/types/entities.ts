@@ -120,6 +120,22 @@ export interface Veiculo {
   Imagens?: VeiculoImagem[] | null;
 }
 
+export interface Peca {
+  Id: number;
+  Nome: string;
+  Descricao: string;
+  Valor: number;
+  Quantidade: number;
+  QuantidadeEstoque: number;
+  EAN: string;
+  Garantia: string;
+  Unidade: number;
+  IdMarca: number;
+  DataAquisicao: string;
+  Fornecedor: string;
+  IdOficina?: number | null;
+}
+
 export interface PedidoServico {
   IdPedido: number;
   IdServico: number;
@@ -138,9 +154,18 @@ export interface PedidoPeca {
 export interface Pedido {
   Id: number;
   idCliente: number;
+  NomeCliente?: string;
   idFuncionario: number;
+  NomeFuncionario?: string;
   idOficina: number;
+  NomeOficina?: string;
   idVeiculo: number;
+  NomeVeiculo?: string;
+  Status: number;
+  ValorBruto?: number;
+  ValorLiquido?: number;
+  SubtotalPecas?: number;
+  SubtotalServicos?: number;
   ValorTotal: number;
   DescontoReais: number;
   DescontoPorcentagem: number;

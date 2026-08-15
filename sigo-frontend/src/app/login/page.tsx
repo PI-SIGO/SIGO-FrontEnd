@@ -29,7 +29,12 @@ export default function LoginPage() {
       return;
     }
 
-    if (role === "Admin" || role === "Funcionario" || role === "Oficina") {
+    if (role === "Funcionario") {
+      router.replace("/clientes");
+      return;
+    }
+
+    if (role === "Admin" || role === "Oficina") {
       router.replace("/visao-geral");
     }
   }, [router]);
@@ -78,7 +83,12 @@ export default function LoginPage() {
         return;
       }
 
-      if (role === "Admin" || role === "Funcionario" || role === "Oficina") {
+      if (role === "Funcionario") {
+        router.replace("/clientes");
+        return;
+      }
+
+      if (role === "Admin" || role === "Oficina") {
         router.replace("/visao-geral");
         return;
       }
@@ -104,12 +114,12 @@ export default function LoginPage() {
       footer={
         <div className="mt-8 text-center text-xs text-slate-400">
           <p>
-            Nao tem acesso ainda?{" "}
+            Esqueceu ou deseja alterar sua senha?{" "}
             <Link
-              href="/cadastro"
+              href="/redefinir-senha"
               className="font-semibold text-blue-600 transition hover:text-blue-700"
             >
-              Cadastre-se
+              Redefinir senha
             </Link>
           </p>
           <p className="mt-3">© {new Date().getFullYear()} SIGO. Todos os direitos reservados.</p>
@@ -119,13 +129,13 @@ export default function LoginPage() {
       <form className="mt-10 space-y-6" onSubmit={handleSubmit}>
         <div className="grid gap-5">
           <label className="space-y-2 text-sm font-medium text-slate-700" htmlFor="email">
-            <span>E-mail</span>
+            <span>E-mail ou CPF/CNPJ</span>
             <input
               id="email"
-              type="email"
+              type="text"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              placeholder="seuemail@empresa.com"
+              placeholder="seuemail@empresa.com ou CPF/CNPJ"
               className="w-full rounded-2xl border border-blue-100 bg-blue-50/40 px-4 py-3.5 text-sm text-slate-900 shadow-[0_12px_30px_-24px_rgba(37,99,235,0.35)] transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-100"
               autoComplete="email"
             />

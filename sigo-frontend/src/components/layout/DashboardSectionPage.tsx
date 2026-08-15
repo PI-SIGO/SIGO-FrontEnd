@@ -11,6 +11,8 @@ const sectionRouteMap: Record<string, string> = {
   equipe: "/funcionarios",
   funcionarios: "/funcionarios",
   servicos: "/servicos",
+  estoque: "/estoque",
+  pedidos: "/pedidos",
   veiculos: "/veiculos",
   marcas: "/marcas",
   cores: "/veiculos",
